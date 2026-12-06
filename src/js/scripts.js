@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import carModelUrl from 'url:../assets/sx_180.glb';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';// renderer
+import {car, directionArrow} from './car.js';
+
 const renderer = new THREE.WebGLRenderer();
 renderer.setSize(window.innerWidth, window.innerHeight);
 document.body.appendChild(renderer.domElement);
@@ -16,18 +18,12 @@ const camera = new THREE.PerspectiveCamera(
     1000                                    // far clipping distance
 );
 
-camera.position.set(0, 5, 10);
+camera.position.set(0, 20, 2);  // NOTE: set position to (0, 5, 10) when finnished testing
 camera.lookAt(0, 0, 0);
 
 // scene items
 
-// box (placeholder car)
-// const boxMaterial = new THREE.MeshBasicMaterial({color:'red', wireframe: true});
-// const boxGeometry = new THREE.BoxGeometry(1,1,2); //width, height, depth (defaults are 1, so didnt really need to write 111)
-// const box = new THREE.Mesh(boxGeometry, boxMaterial);
 
-// car
-const car = new THREE.Group();
 
 // floor
 const floorGeometry = new THREE.PlaneGeometry(5,9);
@@ -36,13 +32,6 @@ const floor = new THREE.Mesh(floorGeometry,floorMaterial);
 
 // helpers
 const gridHelper = new THREE.GridHelper(100, 30);
-
-const directionArrow = new THREE.ArrowHelper(
-    new THREE.Vector3(0,0,-1),  //local -z forward
-    new THREE.Vector3(0,0,0),   //center of car
-    2,                          //length
-    'green',                    //color
-);
 
 const velocityArrow = new THREE.ArrowHelper(
     new THREE.Vector3(0, 0, -1),
@@ -66,34 +55,33 @@ scene.add(directionalLight);
 
 // add objects
 
-// scene.add(box);
 
 scene.add(car);
 
 // load car model
-const loader = new GLTFLoader();
+// const loader = new GLTFLoader();
 
-console.log('Starting GLB request...');
+// console.log('Starting GLB request...');
 
-loader.load(
-    carModelUrl,
+// loader.load(
+//     carModelUrl,
 
-    function(gltf) {
-        const carModel = gltf.scene;
-        car.add(carModel);
+//     function(gltf) {
+//         const carModel = gltf.scene;
+//         car.add(carModel);
 
-        carModel.traverse(function(child) {
-            if (child.isMesh) {
-                child.material = new THREE.MeshBasicMaterial({
-                color: 'red',
-                wireframe: true
-        });
-            }
-        });
-        carModel.scale.set(0.75, 0.75, 0.75);
+//         carModel.traverse(function(child) {
+//             if (child.isMesh) {
+//                 child.material = new THREE.MeshBasicMaterial({
+//                 color: 'red',
+//                 wireframe: true
+//         });
+//             }
+//         });
+//         carModel.scale.set(0.75, 0.75, 0.75);
 
-    }
-);
+//     }
+// );
 
 scene.add(floor);
 scene.add(velocityArrow);
