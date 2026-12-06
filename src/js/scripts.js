@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import carModelUrl from 'url:../assets/sx_180.glb';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';// renderer
 const renderer = new THREE.WebGLRenderer();
 renderer.setSize(window.innerWidth, window.innerHeight);
@@ -75,31 +76,22 @@ const loader = new GLTFLoader();
 console.log('Starting GLB request...');
 
 loader.load(
-    './assets/sx_180.glb',
+    carModelUrl,
 
-    function(gltf) {aaaaa
-        console.log('GLB SUCCESSFULLY PARSED');
-
+    function(gltf) {
         const carModel = gltf.scene;
-
         car.add(carModel);
 
-        const box = new THREE.Box3().setFromObject(carModel);
-        const size = box.getSize(new THREE.Vector3());
+        carModel.traverse(function(child) {
+            if (child.isMesh) {
+                child.material = new THREE.MeshBasicMaterial({
+                color: 'red',
+                wireframe: true
+        });
+            }
+        });
+        carModel.scale.set(0.75, 0.75, 0.75);
 
-        console.log('Dimensions:', size);
-
-        // Show bounding box
-        const helper = new THREE.BoxHelper(carModel, 0xffff00);
-        scene.add(helper);
-    },
-
-    function(xhr) {
-        console.log('Loading progress:', xhr.loaded, xhr.total);
-    },
-
-    function(error) {
-        console.error('GLB LOADING FAILED:', error);
     }
 );
 
@@ -119,6 +111,7 @@ const controls ={
     a: false,
     s: false,
     d: false,
+    shift: false
 }
 
 // variables
@@ -130,7 +123,7 @@ const direction = new THREE.Vector3();
 const rightRotation = new THREE.Vector3();
 
 const acceleration = 20;
-const dampening = 1;        // slows acceleration when approaching max
+const dampening = 0.5;        // slows acceleration when approaching max
 const maxSpeed = 200;
 
 const rotateSpeed = 2;    // rad/sec
@@ -138,8 +131,11 @@ const rotateSpeed = 2;    // rad/sec
 const targetLean = 0;
 let currentLean = 0;
 
-const maxLeanAngle = 0.2; // radians (~6.9 degrees)
+const maxLeanAngle = 0.25;
 const leanSpeed = 1;        // how quickly the car leans
+
+const handbrakeRotation = 1.2; // rad/sec when handbrake is applied
+const driftSpeedThreshold = 3;
 
 // event listeners 
 
@@ -172,7 +168,7 @@ function movementLogic(){
     const forwardSpeed = velocity.dot(direction);
     let leanDirection = 0;
     
-    if (Math.abs(forwardSpeed) > 0.01){
+    if (Math.abs(forwardSpeed) > 0.1){
         const reverseSign = forwardSpeed >= 0? 1: -1;
 
         const SpeedFactor = Math.min(Math.abs(forwardSpeed) / 10, 1);
@@ -189,12 +185,23 @@ function movementLogic(){
         velocity.addScaledVector(direction, acceleration * deltaTime);
     };
     if (controls.s){
-        velocity.addScaledVector(direction, (-acceleration / 5) * deltaTime);
+        velocity.addScaledVector(direction, (-acceleration / 1.5) * deltaTime);
     };
 
+    // const lateralSpeed = velocity.dot(rightRotation);
+    // const grip = 8.0; // Higher = tight grip (rails), Lower = more drifting
+    // const lateralFriction = lateralSpeed * (1 - Math.exp(-grip * deltaTime));
+    // velocity.addScaledVector(rightRotation, -lateralFriction);
+
     const lateralSpeed = velocity.dot(rightRotation);
-    const grip = 8.0; // Higher = tight grip (rails), Lower = more drifting
-    const lateralFriction = lateralSpeed * (1 - Math.exp(-grip * deltaTime));
+
+    const normalGrip = 8.0;
+    const handbrakeGrip = 1.0;
+
+    const grip = controls.shift ? handbrakeGrip : normalGrip;
+
+    const lateralFriction = lateralSpeed * (1 - Math.exp(-normalGrip * deltaTime));
+
     velocity.addScaledVector(rightRotation, -lateralFriction);
 
     // 6. Forward drag & speed cap
@@ -202,6 +209,21 @@ function movementLogic(){
     velocity.clampLength(0, maxSpeed);
 
     car.position.addScaledVector(velocity, deltaTime);
+    
+    if (controls.shift && Math.abs(forwardSpeed) > driftSpeedThreshold) {
+
+        const reverseSign = forwardSpeed >= 0 ? 1 : -1;
+
+        const speedFactor = Math.min(Math.abs(forwardSpeed) / 20, 1);
+
+        if (controls.a) {
+            car.rotateY(handbrakeRotation * deltaTime * speedFactor * reverseSign);
+        }
+
+        if (controls.d) {
+            car.rotateY(-handbrakeRotation * deltaTime * speedFactor * reverseSign);
+        }
+    }
 
     // 7. Update debug arrow
     const speed = velocity.length();
