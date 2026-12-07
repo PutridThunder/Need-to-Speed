@@ -1,6 +1,5 @@
 import * as THREE from 'three';
-import carModelUrl from 'url:../assets/sx_180.glb';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';// renderer
+
 import {car, directionArrow} from './car.js';
 
 const renderer = new THREE.WebGLRenderer();
@@ -18,8 +17,8 @@ const camera = new THREE.PerspectiveCamera(
     1000                                    // far clipping distance
 );
 
-camera.position.set(0, 20, 2);  // NOTE: set position to (0, 5, 10) when finnished testing
-camera.lookAt(0, 0, 0);
+camera.position.set(-10, 5, 10);  // NOTE: set position to (0, 5, 10) when finnished testing
+// camera.lookAt(0, 0, 0);
 
 // scene items
 
@@ -94,7 +93,7 @@ floor.rotateX(-Math.PI / 2);
 floor.translateZ(-0.5)
 
 // keybinds
-const controls ={
+const controls = {
     w: false, // is the w key pressed/ held
     a: false,
     s: false,

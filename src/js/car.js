@@ -2,7 +2,7 @@
 
 import * as THREE from 'three';
 
-import carModelUrl from 'url:../assets/sx_180.glb';
+import carModelUrl from 'url:../assets/sx_180_V2.glb';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';// renderer
 
 export const car = new THREE.Group();
@@ -37,3 +37,33 @@ export const directionArrow = new THREE.ArrowHelper(
     10,                          //length
     'green',                    //color
 );
+
+// class for wheels
+
+class Wheel {
+    constructor(radius, width, color) {
+        this.radius = radius;
+        this.width = width;
+        this.color = color;
+        this.geometry = new THREE.CylinderGeometry(this.radius, this.radius, this.width, 32);
+    }
+}
+
+const frontLeftWheel = new THREE.Mesh(new Wheel(0.5, 0.2, 'black').geometry, new THREE.MeshBasicMaterial({ color: 'black' }));
+const frontRightWheel = new THREE.Mesh(new Wheel(0.5, 0.2, 'black').geometry, new THREE.MeshBasicMaterial({ color: 'black' }));
+const backLeftWheel = new THREE.Mesh(new Wheel(0.5, 0.2, 'black').geometry, new THREE.MeshBasicMaterial({ color: 'black' }));
+const backRightWheel = new THREE.Mesh(new Wheel(0.5, 0.2, 'black').geometry, new THREE.MeshBasicMaterial({ color: 'black' }));
+
+car.add(frontLeftWheel);
+car.add(frontRightWheel);
+car.add(backLeftWheel);
+car.add(backRightWheel);
+
+frontLeftWheel.position.set(-0.75, 0, -1.5);
+frontLeftWheel.rotateZ(Math.PI / 2); // rotate the wheel to be vertical
+frontRightWheel.position.set(0.75, 0, -1.5);
+frontRightWheel.rotateZ(Math.PI / 2); // rotate the wheel to be vertical
+backLeftWheel.position.set(-0.75, 0, 1.5);
+backLeftWheel.rotateZ(Math.PI / 2); // rotate the wheel to be vertical
+backRightWheel.position.set(0.75, 0, 1.5);
+backRightWheel.rotateZ(Math.PI / 2); // rotate the wheel to be vertical
