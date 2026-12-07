@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 
-import {car, directionArrow} from './car.js';
+import {car, directionArrow, frontLeftWheel, frontRightWheel, backLeftWheel,backRightWheel, leftControlArm, rightControlArm} from './car.js';
 
 const renderer = new THREE.WebGLRenderer();
 renderer.setSize(window.innerWidth, window.innerHeight);
@@ -17,7 +17,7 @@ const camera = new THREE.PerspectiveCamera(
     1000                                    // far clipping distance
 );
 
-camera.position.set(-10, 5, 10);  // NOTE: set position to (0, 5, 10) when finnished testing
+camera.position.set(-5, 2, 10);  // NOTE: set position to (0, 5, 10) when finnished testing
 // camera.lookAt(0, 0, 0);
 
 // scene items
@@ -25,7 +25,7 @@ camera.position.set(-10, 5, 10);  // NOTE: set position to (0, 5, 10) when finni
 
 
 // floor
-const floorGeometry = new THREE.PlaneGeometry(5,9);
+const floorGeometry = new THREE.PlaneGeometry(50,50);
 const floorMaterial = new THREE.MeshBasicMaterial({color:'grey'});
 const floor = new THREE.Mesh(floorGeometry,floorMaterial);
 
@@ -124,6 +124,7 @@ const leanSpeed = 1;        // how quickly the car leans
 const handbrakeRotation = 1.2; // rad/sec when handbrake is applied
 const driftSpeedThreshold = 3;
 
+const maxturnAngle = 0.5; // maximum turn angle in radians
 // event listeners 
 
 // is key pressed down
@@ -151,7 +152,6 @@ function movementLogic(){
     timer.update();
     const deltaTime = timer.getDelta();
 
-    
     const forwardSpeed = velocity.dot(direction);
     let leanDirection = 0;
     
@@ -161,8 +161,18 @@ function movementLogic(){
         const SpeedFactor = Math.min(Math.abs(forwardSpeed) / 10, 1);
         const turn = rotateSpeed * deltaTime * reverseSign * SpeedFactor;
         
-        if (controls.a) car.rotateY(turn), leanDirection = 1;
-        if (controls.d) car.rotateY(-turn), leanDirection = -1;
+        if (controls.a){
+            car.rotateY(turn);
+            leanDirection = 1;
+            leftControlArm.rotateY(turn);
+            rightControlArm.rotateY(turn);
+        };
+        if (controls.d) {
+            car.rotateY(-turn);
+            leanDirection = -1;
+            leftControlArm.rotateY(-turn);
+            rightControlArm.rotateY(-turn);
+        }
     }
     
     direction.set(0, 0, -1).applyQuaternion(car.quaternion); // updates forward vector to match car's rotation
@@ -174,11 +184,6 @@ function movementLogic(){
     if (controls.s){
         velocity.addScaledVector(direction, (-acceleration / 1.5) * deltaTime);
     };
-
-    // const lateralSpeed = velocity.dot(rightRotation);
-    // const grip = 8.0; // Higher = tight grip (rails), Lower = more drifting
-    // const lateralFriction = lateralSpeed * (1 - Math.exp(-grip * deltaTime));
-    // velocity.addScaledVector(rightRotation, -lateralFriction);
 
     const lateralSpeed = velocity.dot(rightRotation);
 
@@ -227,7 +232,12 @@ function movementLogic(){
         targetLean,
         1 - Math.exp(-leanSpeed * deltaTime)
     );
-    camera.rotation.z = currentLean;
+    camera.rotation.z = currentLean/1.5;
+
+    frontLeftWheel.rotation.x = speed/maxSpeed * acceleration * Math.PI;
+    frontRightWheel.rotation.x = speed/maxSpeed * acceleration * Math.PI;
+    backLeftWheel.rotation.x = speed/maxSpeed * acceleration * Math.PI;
+    backRightWheel.rotation.x = speed/maxSpeed * acceleration * Math.PI;
 }
 
 function animate(){

@@ -6,6 +6,7 @@ import carModelUrl from 'url:../assets/sx_180_V2.glb';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';// renderer
 
 export const car = new THREE.Group();
+
 const loader = new GLTFLoader();
 
 // load the car model and add it to the car group
@@ -49,21 +50,32 @@ class Wheel {
     }
 }
 
-const frontLeftWheel = new THREE.Mesh(new Wheel(0.5, 0.2, 'black').geometry, new THREE.MeshBasicMaterial({ color: 'black' }));
-const frontRightWheel = new THREE.Mesh(new Wheel(0.5, 0.2, 'black').geometry, new THREE.MeshBasicMaterial({ color: 'black' }));
-const backLeftWheel = new THREE.Mesh(new Wheel(0.5, 0.2, 'black').geometry, new THREE.MeshBasicMaterial({ color: 'black' }));
-const backRightWheel = new THREE.Mesh(new Wheel(0.5, 0.2, 'black').geometry, new THREE.MeshBasicMaterial({ color: 'black' }));
+export const wheelMaterial = new THREE.MeshBasicMaterial({ color: 'black', wireframe: true });
+export const controlArmMaterial = new THREE.MeshBasicMaterial({ color: 'red'});
 
-car.add(frontLeftWheel);
-car.add(frontRightWheel);
+export const frontLeftWheel = new THREE.Mesh(new Wheel(0.5, 0.2, 'black').geometry, wheelMaterial);
+export const frontRightWheel = new THREE.Mesh(new Wheel(0.5, 0.2, 'black').geometry, wheelMaterial);
+export const backLeftWheel = new THREE.Mesh(new Wheel(0.5, 0.2, 'black').geometry, wheelMaterial);
+export const backRightWheel = new THREE.Mesh(new Wheel(0.5, 0.2, 'black').geometry, wheelMaterial);
+
+export const leftControlArm = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.1, 1), controlArmMaterial);
+export const rightControlArm = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.1, 1), controlArmMaterial);
+
+car.add(leftControlArm);
+car.add(rightControlArm);
 car.add(backLeftWheel);
 car.add(backRightWheel);
 
-frontLeftWheel.position.set(-0.75, 0, -1.5);
+leftControlArm.add(frontLeftWheel);
+rightControlArm.add(frontRightWheel);
+
+leftControlArm.position.set(-1.2, 0, -1.5);
+rightControlArm.position.set(1.2, 0, -1.5);
+
 frontLeftWheel.rotateZ(Math.PI / 2); // rotate the wheel to be vertical
-frontRightWheel.position.set(0.75, 0, -1.5);
 frontRightWheel.rotateZ(Math.PI / 2); // rotate the wheel to be vertical
-backLeftWheel.position.set(-0.75, 0, 1.5);
+
+backLeftWheel.position.set(-1.2, 0, 1.5);
 backLeftWheel.rotateZ(Math.PI / 2); // rotate the wheel to be vertical
-backRightWheel.position.set(0.75, 0, 1.5);
+backRightWheel.position.set(1.2, 0, 1.5);
 backRightWheel.rotateZ(Math.PI / 2); // rotate the wheel to be vertical
