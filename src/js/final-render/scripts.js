@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 
-import {car, directionArrow, frontLeftWheel, frontRightWheel, backLeftWheel,backRightWheel, leftControlArm, rightControlArm} from './car.js';
+import {car, directionArrow, frontLeftWheel, frontRightWheel, backLeftWheel,backRightWheel, leftControlArm, rightControlArm} from '../vehichle/car.js';
 
 const renderer = new THREE.WebGLRenderer();
 renderer.setSize(window.innerWidth, window.innerHeight);
@@ -17,12 +17,10 @@ const camera = new THREE.PerspectiveCamera(
     1000                                    // far clipping distance
 );
 
-camera.position.set(-5, 2, 10);  // NOTE: set position to (0, 5, 10) when finnished testing
+camera.position.set(0, 5, 10);  // NOTE: set position to (0, 5, 10) when finnished testing
 // camera.lookAt(0, 0, 0);
 
 // scene items
-
-
 
 // floor
 const floorGeometry = new THREE.PlaneGeometry(50,50);
