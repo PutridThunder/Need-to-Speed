@@ -6,25 +6,61 @@ import carModelUrl from 'url:../../assets/sx_180_V2.glb';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';// renderer
 
 export const car = new THREE.Group();
-
 const loader = new GLTFLoader();
 
+// class for chasis, sits on suspension
+
+// part masses (kg)
+const chasisMass = 1050;
+const suspensionMass = 26;
+const wheelMass = 17;
+
+// part forces
+
+const wheelFrictionCoefficient = 0.8;
+const suspensionKForce = 3200;
+
+class Chasis {
+    constructor(model, mass){
+        this.model = model;
+        this.mass = mass
+    }
+}
+
+// class for suspension, sits on wheels
+
+class Suspension {
+    constructor(length, suspenionStiffness) {
+        this.length = length;
+        this.suspenionStiffness = suspenionStiffness;
+        this.geometry = new THREE.CylinderGeometry(0.05, 0.05, length, 8);
+    }
+}
+
+// class for wheels
+
+class Wheel {
+    constructor(radius, width, mass, frictioncoeff) {
+        this.radius = radius;
+        this.width = width;
+        this.geometry = new THREE.CylinderGeometry(this.radius, this.radius, this.width, 32);
+        this.mass = mass;
+        this.frictioncoeff = frictioncoeff;
+    }
+}
+
 // load the car model and add it to the car group
+
 loader.load(
     carModelUrl,
 
     function(gltf) {
         const carModel = gltf.scene;
-        car.add(carModel);
 
-        // carModel.traverse(function(child) {
-        //     if (child.isMesh) {
-        //         child.material = new THREE.MeshBasicMaterial({
-        //         color: 'red',
-        //         wireframe: true
-        // });
-        //     }
-        // });
+        const chasis = new Chasis(carModel, chasisMass);
+
+        car.add(chasis.model);
+
         carModel.scale.set(0.75, 0.75, 0.75);
         carModel.rotateY(180 * Math.PI / 180); // rotate the car model 180 degrees around the x-axis
     }
@@ -39,66 +75,63 @@ export const directionArrow = new THREE.ArrowHelper(
     'green',                    //color
 );
 
-// class for wheels
-
-class Wheel {
-    constructor(radius, width, color, mass) {
-        this.radius = radius;
-        this.width = width;
-        this.color = color;
-        this.geometry = new THREE.CylinderGeometry(this.radius, this.radius, this.width, 32);
-        this.mass = new Number
-    }
-}
-
-//class for suspension
-const kForce = 30000;
-
-class Suspension{
-    constructor(kForce) {
-        this.kForce = kForce;
-    }
-}
-
-const wheelMass = 32; //kg
+// materials
 
 // wheel material
-export const wheelMaterial = new THREE.MeshBasicMaterial({ color: 'black', wireframe: true });
 
+export const wheelMaterial = new THREE.MeshBasicMaterial({ color: 'black', wireframe: true });
+export const suspensionMaterial = new THREE.MeshBasicMaterial({color: 'green'})
 // control arm material
+
 export const controlArmMaterial = new THREE.MeshBasicMaterial({ color: 'red'});
 
-// export wheels
-export const frontLeftWheel = new THREE.Mesh(new Wheel(0.5, 0.2, 'black').geometry, wheelMaterial, wheelMass);
-export const frontRightWheel = new THREE.Mesh(new Wheel(0.5, 0.2, 'black').geometry, wheelMaterial, wheelMass);
-export const backLeftWheel = new THREE.Mesh(new Wheel(0.5, 0.2, 'black').geometry, wheelMaterial, wheelMass);
-export const backRightWheel = new THREE.Mesh(new Wheel(0.5, 0.2, 'black').geometry, wheelMaterial, wheelMass);
+// exports
 
-// export control arms
+// export wheels
+export const frontLeftWheel = new THREE.Mesh(new Wheel(0.5, 0.2, wheelMass, wheelFrictionCoefficient).geometry, wheelMaterial);
+export const frontRightWheel = new THREE.Mesh(new Wheel(0.5, 0.2, wheelMass, wheelFrictionCoefficient).geometry, wheelMaterial);
+export const backLeftWheel = new THREE.Mesh(new Wheel(0.5, 0.2, wheelMass, wheelFrictionCoefficient).geometry, wheelMaterial);
+export const backRightWheel = new THREE.Mesh(new Wheel(0.5, 0.2, wheelMass, wheelFrictionCoefficient).geometry, wheelMaterial);
+
+// export suspension
+
+export const frontLeftSuspension = new THREE.Mesh(new Suspension(0.5, suspensionKForce).geometry, suspensionMaterial);
+export const frontRightSuspension = new THREE.Mesh(new Suspension(0.5, suspensionKForce).geometry, suspensionMaterial);
+export const backLeftSuspension = new THREE.Mesh(new Suspension(0.5, suspensionKForce).geometry, suspensionMaterial);
+export const backRightSuspension = new THREE.Mesh(new Suspension(0.5, suspensionKForce).geometry, suspensionMaterial);
+
 export const leftControlArm = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.1, 1), controlArmMaterial);
 export const rightControlArm = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.1, 1), controlArmMaterial);
 
 
+// connecting suspension
+
+car.add(frontLeftSuspension);
+car.add(frontRightSuspension);
+car.add(backLeftSuspension);
+car.add(backRightSuspension);
+
 // connecting control arms
-car.add(leftControlArm);
-car.add(rightControlArm);
+frontLeftSuspension.add(leftControlArm);
+frontRightSuspension.add(rightControlArm);
 
 // adding back wheels
-car.add(backLeftWheel);
-car.add(backRightWheel);
+backLeftSuspension.add(backLeftWheel);
+backRightSuspension.add(backRightWheel);
 
 // adding front wheels
 leftControlArm.add(frontLeftWheel);
 rightControlArm.add(frontRightWheel);
 
 // positioning
-leftControlArm.position.set(-1.2, 0, -1.5);
-rightControlArm.position.set(1.2, 0, -1.5);
+frontLeftSuspension.position.set(-1.2, 0, -1.5);
+frontRightSuspension.position.set(1.2, 0, -1.5);
+backLeftSuspension.position.set(-1.2, 0, 1.5);
+backRightSuspension.position.set(1.2,0, 1.5);
+
 
 frontLeftWheel.rotateZ(Math.PI / 2); // rotate the wheel to be vertical
 frontRightWheel.rotateZ(Math.PI / 2); // rotate the wheel to be vertical
 
-backLeftWheel.position.set(-1.2, 0, 1.5);
 backLeftWheel.rotateZ(Math.PI / 2); // rotate the wheel to be vertical
-backRightWheel.position.set(1.2, 0, 1.5);
 backRightWheel.rotateZ(Math.PI / 2); // rotate the wheel to be vertical
